@@ -1,0 +1,60 @@
+{
+  "spec_id": "FLUXFLIP.DCRI.CONFORMANCE",
+  "spec_version": "1.0.0",
+  "hash_algorithm": "BLAKE3-256",
+  "digest_bytes": 32,
+  "display_prefix_hex_chars": 8,
+  "domains": {
+    "leaf": "FLUXFLIP:DCRI:LEAF:1",
+    "node": "FLUXFLIP:DCRI:NODE:1",
+    "state": "FLUXFLIP:DCRI:STATE:1",
+    "index_buffer": "FLUXFLIP:DCRI:INDEX:1",
+    "rgba": "FLUXFLIP:DCRI:RGBA:1"
+  },
+  "canvas": {
+    "width": 256,
+    "height": 160,
+    "frame_count": 16,
+    "duration_ms": 80,
+    "loop_count": 0
+  },
+  "tree": {
+    "chunk_count": 4,
+    "chunk_size_bytes": 64,
+    "total_nodes": 7,
+    "dirty_set": ["C1"],
+    "expected_chunks_rehashed": 1,
+    "expected_chunks_kept": 3,
+    "expected_tree_nodes_updated": 3,
+    "untouched_subtree": "P23"
+  },
+  "frames": [
+    { "frame": 0,  "phase": "BASELINE",           "accepted_branch": "ROOT",  "candidate_active": false, "loop_canonical": true },
+    { "frame": 1,  "phase": "DIRTY_C1",           "accepted_branch": "ROOT",  "candidate_active": false, "loop_canonical": false },
+    { "frame": 2,  "phase": "REHASH_C1",          "accepted_branch": "ROOT",  "candidate_active": false, "loop_canonical": false },
+    { "frame": 3,  "phase": "RECOMPUTE_P01",      "accepted_branch": "ROOT",  "candidate_active": false, "loop_canonical": false },
+    { "frame": 4,  "phase": "RECOMPUTE_ROOT",     "accepted_branch": "ROOT'", "candidate_active": false, "loop_canonical": false },
+    { "frame": 5,  "phase": "VERIFIED",           "accepted_branch": "ROOT'", "candidate_active": false, "loop_canonical": false },
+    { "frame": 6,  "phase": "VERIFIED",           "accepted_branch": "ROOT'", "candidate_active": false, "loop_canonical": false },
+    { "frame": 7,  "phase": "VERIFIED",           "accepted_branch": "ROOT'", "candidate_active": false, "loop_canonical": false },
+    { "frame": 8,  "phase": "CANDIDATE_INTRO",    "accepted_branch": "ROOT'", "candidate_active": true,  "loop_canonical": false },
+    { "frame": 9,  "phase": "CANDIDATE_REJECTED", "accepted_branch": "ROOT'", "candidate_active": true,  "loop_canonical": false },
+    { "frame": 10, "phase": "CANDIDATE_REJECTED", "accepted_branch": "ROOT'", "candidate_active": true,  "loop_canonical": false },
+    { "frame": 11, "phase": "CANDIDATE_REJECTED", "accepted_branch": "ROOT'", "candidate_active": true,  "loop_canonical": false },
+    { "frame": 12, "phase": "REWIND",             "accepted_branch": "ROOT'", "candidate_active": false, "loop_canonical": false },
+    { "frame": 13, "phase": "REWIND",             "accepted_branch": "ROOT'", "candidate_active": false, "loop_canonical": false },
+    { "frame": 14, "phase": "REWIND",             "accepted_branch": "ROOT",  "candidate_active": false, "loop_canonical": false },
+    { "frame": 15, "phase": "BASELINE",           "accepted_branch": "ROOT",  "candidate_active": false, "loop_canonical": true }
+  ],
+  "invariants": {
+    "f15_equals_f00_state": true,
+    "f15_equals_f00_pixels": true,
+    "rejected_candidate_never_mutates_accepted_root": true,
+    "atomic_artifact_publication": true
+  },
+  "failure_codes": {
+    "digest_substitution": "CONTENT_DIGEST_MISMATCH",
+    "simulated_collision": "HASH_PROVIDER_COLLISION_TEST",
+    "version_conflict": "VERSION_CONFLICT"
+  }
+}

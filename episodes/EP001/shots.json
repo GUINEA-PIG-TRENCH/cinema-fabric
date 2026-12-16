@@ -1,0 +1,42 @@
+{
+  "schema_version": "cinema-fabric-shots-v1",
+  "episode_id": "EP001",
+  "shots": [
+    {
+      "shot_id": "S01_COPY_DST_BUG",
+      "act_id": "ACT1",
+      "duration_sec": 45,
+      "visual_mode": "webgpu_live_comparison",
+      "demo_key": "copy_dst_bitflag",
+      "narration": "In WebGPU, 0x0020 is VERTEX, not COPY_DST. Mocked unit tests never check bitmask legality; real Dawn on RX 6400 fails closed on frame zero.",
+      "acceptance_check": "viewer/index.html demonstrates GPUBufferUsage.COPY_DST (0x0008) passing live writeBuffer + mapAsync while rejecting VERTEX misuse."
+    },
+    {
+      "shot_id": "S02_BLAKE3_PARITY",
+      "act_id": "ACT2",
+      "duration_sec": 45,
+      "visual_mode": "webgpu_compute_heatmap",
+      "demo_key": "blake3_1024_parity",
+      "narration": "Our 141-line BLAKE3 WGSL kernel compresses 1,024 blocks on the RX 6400 with 64-bit counter_lo carry, matching the CPU Uint32Array oracle bit-for-bit.",
+      "acceptance_check": "0 word mismatches across 8,192 u32 output words on live amd rdna-2 hardware."
+    },
+    {
+      "shot_id": "S03_DCRI_DELTA",
+      "act_id": "ACT2",
+      "duration_sec": 45,
+      "visual_mode": "canvas_chunk_ledger",
+      "demo_key": "dcri_delta_memory",
+      "narration": "DCRI splits state into BLAKE3-sealed chunks capped under the RX 6400 16 MiB Infinity Cache tile ceiling, re-hashing only touched chunks on insert.",
+      "acceptance_check": "Disjoint 3-way reconcile merges bit-exactly; 1-byte chunk tamper fails closed."
+    },
+    {
+      "shot_id": "S04_FIXED_POINT_DRIFT",
+      "act_id": "ACT3",
+      "duration_sec": 45,
+      "visual_mode": "webgpu_drift_plot",
+      "demo_key": "fixed_point_vs_float",
+      "narration": "Repeated Float32 accumulation drifts from exact Q32.32 BigInt arithmetic, and raw f64 JSON round-trips can shift by 1 ULP unless canonicalized.",
+      "acceptance_check": "Live comparison renders nonzero Float32 drift against 0-drift Q32.32 reference."
+    }
+  ]
+}

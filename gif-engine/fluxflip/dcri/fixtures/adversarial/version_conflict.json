@@ -1,0 +1,7 @@
+{
+  "case_id": "ADV-03-VERSION-CONFLICT",
+  "candidate_id": "cand-competing-branch-c1",
+  "target_chunk": 1,
+  "chunk_file": "conflicting_c1.bin",
+  "expected_failure_code": "VERSION_CONFLICT"
+}

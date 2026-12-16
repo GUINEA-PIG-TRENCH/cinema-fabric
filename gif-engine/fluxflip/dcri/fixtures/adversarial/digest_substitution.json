@@ -1,0 +1,8 @@
+{
+  "case_id": "ADV-01-DIGEST-SUBSTITUTION",
+  "candidate_id": "cand-stale-digest-c1",
+  "target_chunk": 1,
+  "chunk_file": "conflicting_c1.bin",
+  "claimed_digest_source": "baseline_c1_stale",
+  "expected_failure_code": "CONTENT_DIGEST_MISMATCH"
+}

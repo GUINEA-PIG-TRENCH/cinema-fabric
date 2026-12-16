@@ -1,0 +1,33 @@
+{
+  "spec_id": "FLUXFLIP.DCRI.CONFORMANCE",
+  "spec_version": "1.0.0",
+  "required_rejections": [
+    {
+      "case_id": "ADV-01-DIGEST-SUBSTITUTION",
+      "candidate_id": "cand-stale-digest-c1",
+      "expected_failure_code": "CONTENT_DIGEST_MISMATCH",
+      "simulated_hash_provider": false,
+      "must_retain_accepted_root": true,
+      "must_not_mutate_baseline": true,
+      "must_not_emit_artifact": true
+    },
+    {
+      "case_id": "ADV-02-SIMULATED-HASH-COLLISION",
+      "candidate_id": "cand-sim-collision-c1",
+      "expected_failure_code": "HASH_PROVIDER_COLLISION_TEST",
+      "simulated_hash_provider": true,
+      "must_retain_accepted_root": true,
+      "must_not_mutate_baseline": true,
+      "must_not_emit_artifact": true
+    },
+    {
+      "case_id": "ADV-03-VERSION-CONFLICT",
+      "candidate_id": "cand-competing-branch-c1",
+      "expected_failure_code": "VERSION_CONFLICT",
+      "simulated_hash_provider": false,
+      "must_retain_accepted_root": true,
+      "must_not_mutate_baseline": true,
+      "must_not_emit_artifact": true
+    }
+  ]
+}

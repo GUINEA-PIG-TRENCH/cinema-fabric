@@ -1,0 +1,18 @@
+{
+  "schema_version": "cinema-fabric-timeline-v1",
+  "episode_id": "EP001",
+  "fps": 60,
+  "resolution": [1920, 1080],
+  "tracks": [
+    {
+      "track_id": "V1_MAIN",
+      "kind": "video",
+      "clips": [
+        { "shot_id": "S01_COPY_DST_BUG", "start_sec": 0, "end_sec": 45 },
+        { "shot_id": "S02_BLAKE3_PARITY", "start_sec": 45, "end_sec": 90 },
+        { "shot_id": "S03_DCRI_DELTA", "start_sec": 90, "end_sec": 135 },
+        { "shot_id": "S04_FIXED_POINT_DRIFT", "start_sec": 135, "end_sec": 180 }
+      ]
+    }
+  ]
+}

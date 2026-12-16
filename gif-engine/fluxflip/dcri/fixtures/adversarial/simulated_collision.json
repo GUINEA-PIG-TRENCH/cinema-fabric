@@ -1,0 +1,8 @@
+{
+  "case_id": "ADV-02-SIMULATED-HASH-COLLISION",
+  "candidate_id": "cand-sim-collision-c1",
+  "target_chunk": 1,
+  "chunk_file": "conflicting_c1.bin",
+  "simulated_hash_provider": true,
+  "expected_failure_code": "HASH_PROVIDER_COLLISION_TEST"
+}

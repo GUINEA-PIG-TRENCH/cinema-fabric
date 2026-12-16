@@ -1,0 +1,40 @@
+{
+  "schema_version": "cinema-fabric-story-v1",
+  "episode_id": "EP001",
+  "title": "Why One Wrong Hex Number Breaks Your GPU",
+  "logline": "How a single 0x0020 vs 0x0008 GPUBufferUsage bitflag hid behind 81 passing mocked unit tests until live RX 6400 Dawn verification caught it in 1.4 seconds.",
+  "target_runtime_sec": 180,
+  "hardware_profile": {
+    "sku": "575N6AA#ABA",
+    "cpu": "AMD Ryzen 5 5600G",
+    "gpu": "AMD Radeon RX 6400 (4 GB VRAM, PCIe 3.0 x4)",
+    "usable_ram_gb": 7.34,
+    "idle_vram_headroom_gib": 2.74
+  },
+  "acts": [
+    {
+      "act_id": "ACT1",
+      "name": "The Silent Mock Green Light",
+      "beats": [
+        "81/81 mocked unit tests pass while COPY_DST is hardcoded as 0x0020 (VERTEX).",
+        "Live RX 6400 Dawn validation rejects Queue.WriteBuffer and MapRead|Vertex immediately."
+      ]
+    },
+    {
+      "act_id": "ACT2",
+      "name": "Proof-to-Shader Parity & DCRI Memory",
+      "beats": [
+        "141-line BLAKE3 WGSL compression hashes 1,024 blocks on RX 6400 with 0 mismatches vs CPU Uint32Array.",
+        "DCRI Decompose -> Insert -> Reconcile -> Recompose seals deltas inside the 16 MiB Infinity Cache tile cap."
+      ]
+    },
+    {
+      "act_id": "ACT3",
+      "name": "Fixed-Point Determinism & Class Elimination",
+      "beats": [
+        "Float32 vs Q32.32 fixed-point drift visualization + canonical JSON float hashing.",
+        "Banning raw hex flags + 512-iteration fuzzing + 4/4 mutation kills lock the bug class out permanently."
+      ]
+    }
+  ]
+}

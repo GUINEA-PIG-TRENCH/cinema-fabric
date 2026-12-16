@@ -1,0 +1,21 @@
+{
+  "checkpoint_sha256": "29616b492ef051df1c02a5fcd3bf40960ea9ab05993ccc5de688fa223144032d",
+  "created_at_utc": "2026-12-16T06:51:02.528235+00:00",
+  "episode_id": "EP001",
+  "manifests": {
+    "shots.json": {
+      "bytes": 1982,
+      "sha256": "e6f052dee957c0f1244c8fcf632c1d2758af30405e183a657316b3de45709b43"
+    },
+    "story.json": {
+      "bytes": 1520,
+      "sha256": "463798483ac360de9a1eb7ee98913bfaf67c7bf46d7849e2343f8ee332dc842c"
+    },
+    "timeline.json": {
+      "bytes": 533,
+      "sha256": "dcfadb8f7aaaf39efbf5a626b285d7cbbe839436f271b3ff69441c4ba7c04c92"
+    }
+  },
+  "schema": "cinema-fabric-checkpoint-v1",
+  "state": "SHOTS_PLANNED"
+}

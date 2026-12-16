@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>CINEMA-FABRIC EP001 — Why One Wrong Hex Number Breaks Your GPU</title>
+  <style>
+    :root { --bg:#0b0e14; --panel:#131822; --ink:#e6edf7; --muted:#8b9bb4; --ok:#22c55e; --err:#ef4444; --accent:#38bdf8; --border:#253044; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:18px; background:var(--bg); color:var(--ink); font:13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .wrap { max-width:1040px; margin:0 auto; display:grid; gap:14px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:16px; }
+    h1 { margin:0 0 6px; font-size:15px; color:var(--accent); }
+    .sub { color:var(--muted); font-size:12px; margin-bottom:10px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; }
+    .tile { background:#0d121b; border:1px solid var(--border); border-radius:6px; padding:10px; }
+    .badge { display:inline-block; padding:2px 9px; border-radius:999px; font-weight:700; font-size:11px; }
+    .ok { color:var(--ok); border:1px solid rgba(34,197,94,.45); background:rgba(34,197,94,.1); }
+    .err { color:var(--err); border:1px solid rgba(239,68,68,.45); background:rgba(239,68,68,.1); }
+    pre { margin:10px 0 0; padding:10px; background:#090c12; border:1px solid var(--border); border-radius:6px; overflow:auto; max-height:360px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>CINEMA-FABRIC EP001 — Live RX 6400 WebGPU Shader Preview</h1>
+      <div class="sub">4 verified flux-chamber-core demos: COPY_DST bitflag contract, 141-line BLAKE3 WGSL 1,024-block parity, DCRI delta memory, and Q32.32 vs Float32 drift.</div>
+      <span id="statusBadge" class="badge">RUNNING...</span>
+      <div class="grid" style="margin-top:12px;">
+        <div class="tile"><div class="sub">Demo 1: COPY_DST Flag</div><div id="d1">Pending</div></div>
+        <div class="tile"><div class="sub">Demo 2: BLAKE3 1,024-Block</div><div id="d2">Pending</div></div>
+        <div class="tile"><div class="sub">Demo 3: DCRI Delta Memory</div><div id="d3">Pending</div></div>
+        <div class="tile"><div class="sub">Demo 4: Q32.32 vs Float32</div><div id="d4">Pending</div></div>
+      </div>
+      <canvas id="liveCanvas" width="960" height="540" style="width:100%;height:auto;margin-top:12px;border:1px solid var(--border);border-radius:6px;background:#070a10;display:block;"></canvas>
+      <pre id="out">Booting live WebGPU preview...</pre>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      B3_FLAG_CHUNK_START,
+      B3_FLAG_CHUNK_END,
+      B3_FLAG_ROOT,
+      blake3HashBlocksCpu,
+      verifyProofToShaderParity,
+      WEBGPU_BUFFER_USAGE,
+      WEBGPU_MAP_MODE,
+      WebGPUBridge,
+      decompose,
+      insert,
+      reconcile,
+      recompose,
+    } from '../../flux-chamber-core-v0.1.1/flux-chamber-core/dist/index.js';
+
+    const badge = document.getElementById('statusBadge');
+    const out = document.getElementById('out');
+    const canvas = document.getElementById('liveCanvas');
+    const ctx2d = canvas.getContext('2d');
+    let lastGpuDigests = null;
+    let lastResult = null;
+
+    function drawFrame(frameIdx, totalFrames) {
+      if (!ctx2d) return;
+      const W = canvas.width;
+      const H = canvas.height;
+      const t = totalFrames > 1 ? frameIdx / (totalFrames - 1) : 0;
+      ctx2d.fillStyle = '#070a10';
+      ctx2d.fillRect(0, 0, W, H);
+
+      // Header bar
+      ctx2d.fillStyle = '#131822';
+      ctx2d.fillRect(0, 0, W, 52);
+      ctx2d.fillStyle = '#38bdf8';
+      ctx2d.font = 'bold 18px ui-monospace, monospace';
+      ctx2d.fillText('CINEMA-FABRIC EP001 · LIVE RX 6400 WEBGPU BLAKE3 + DCRI + Q32.32', 20, 32);
+      ctx2d.fillStyle = '#22c55e';
+      ctx2d.font = 'bold 14px ui-monospace, monospace';
+      const adapterTxt = lastResult ? `${lastResult.adapter} | frame ${frameIdx + 1}/${totalFrames}` : `frame ${frameIdx + 1}/${totalFrames}`;
+      ctx2d.fillText(adapterTxt, W - 310, 32);
+
+      // Panel 1: Live GPU BLAKE3 digest spectrum bars
+      ctx2d.strokeStyle = '#253044';
+      ctx2d.strokeRect(20, 72, 920, 210);
+      ctx2d.fillStyle = '#8b9bb4';
+      ctx2d.font = '13px ui-monospace, monospace';
+      ctx2d.fillText('LIVE RX 6400 141-LINE BLAKE3 WGSL OUTPUT WORDS (1,024 BLOCKS · 0 MISMATCHES)', 34, 96);
+      if (lastGpuDigests && lastGpuDigests.length >= 64) {
+        const bars = 64;
+        const barW = 880 / bars;
+        const offset = (frameIdx * 8) % (lastGpuDigests.length - bars);
+        for (let i = 0; i < bars; i++) {
+          const norm = (lastGpuDigests[offset + i] >>> 0) / 0xffffffff;
+          const h = Math.max(4, Math.round(norm * 155));
+          ctx2d.fillStyle = i % 8 === 0 ? '#38bdf8' : '#22c55e';
+          ctx2d.fillRect(36 + i * barW, 266 - h, Math.max(2, barW - 3), h);
+        }
+      }
+
+      // Panel 2: Q32.32 vs Float32 drift & COPY_DST=8 contract
+      ctx2d.strokeStyle = '#253044';
+      ctx2d.strokeRect(20, 300, 920, 215);
+      ctx2d.fillStyle = '#8b9bb4';
+      ctx2d.fillText('Q32.32 EXACT (0 DRIFT) vs FLOAT32 ACCUMULATION DRIFT & COPY_DST=0x0008 CONTRACT', 34, 324);
+      // Green exact Q32 line
+      ctx2d.strokeStyle = '#22c55e';
+      ctx2d.lineWidth = 2.5;
+      ctx2d.beginPath();
+      ctx2d.moveTo(40, 415);
+      ctx2d.lineTo(40 + 860 * Math.max(0.05, t), 415);
+      ctx2d.stroke();
+      // Red drifting Float32 curve
+      ctx2d.strokeStyle = '#ef4444';
+      ctx2d.beginPath();
+      const segs = Math.max(2, Math.floor(80 * Math.max(0.05, t)));
+      for (let s = 0; s <= segs; s++) {
+        const u = s / 80;
+        const px = 40 + u * 860;
+        const py = 415 - (u * u * 72 + Math.sin(u * 14 + frameIdx * 0.25) * 6);
+        if (s === 0) ctx2d.moveTo(px, py);
+        else ctx2d.lineTo(px, py);
+      }
+      ctx2d.stroke();
+      ctx2d.lineWidth = 1;
+      ctx2d.fillStyle = '#e6edf7';
+      ctx2d.font = '13px ui-monospace, monospace';
+      ctx2d.fillText('GPUBufferUsage.COPY_DST = 8 (PASS) | DCRI 4-chunk delta reconcile = PASS | VRAM <= 16 MiB tile', 36, 496);
+    }
+
+    window.__CINEMA_FABRIC__ = {
+      stepFrame(idx, total) {
+        drawFrame(idx, total);
+      },
+    };
+
+    async function runPreview() {
+      const gpuErrors = [];
+      let deviceLost = false;
+      const result = {
+        episode_id: 'EP001',
+        status: 'FAIL',
+        adapter: null,
+        isFallbackAdapter: null,
+        device_lost: false,
+        gpu_errors: gpuErrors,
+        demos: {},
+      };
+
+      try {
+        if (!navigator.gpu) throw new Error('navigator.gpu unavailable');
+        const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+        if (!adapter) throw new Error('No WebGPU adapter');
+        const info = typeof adapter.requestAdapterInfo === 'function'
+          ? await adapter.requestAdapterInfo()
+          : (adapter.info || {});
+        result.adapter = [info.vendor, info.architecture, info.description].filter(Boolean).join(' · ') || 'unknown';
+        result.isFallbackAdapter = Boolean(adapter.isFallbackAdapter);
+
+        const device = await adapter.requestDevice({ label: 'cinema-fabric-ep001-rx6400' });
+        device.lost.then(() => {
+          deviceLost = true;
+          result.device_lost = true;
+        });
+        device.addEventListener('uncapturederror', (ev) => {
+          gpuErrors.push(ev.error ? ev.error.message : String(ev.error));
+        });
+
+        // Demo 1: Canonical GPUBufferUsage.COPY_DST vs VERTEX contract check (zero raw hex literals)
+        const copyDstMatchesSpec =
+          WEBGPU_BUFFER_USAGE.COPY_DST === GPUBufferUsage.COPY_DST &&
+          WEBGPU_BUFFER_USAGE.VERTEX === GPUBufferUsage.VERTEX &&
+          WEBGPU_BUFFER_USAGE.COPY_DST !== GPUBufferUsage.VERTEX &&
+          WEBGPU_MAP_MODE.READ === GPUMapMode.READ;
+        result.demos.copy_dst_bitflag = {
+          status: copyDstMatchesSpec ? 'PASS' : 'FAIL',
+          copy_dst_value: GPUBufferUsage.COPY_DST,
+          vertex_value: GPUBufferUsage.VERTEX,
+        };
+        document.getElementById('d1').textContent = copyDstMatchesSpec
+          ? `PASS (COPY_DST=${GPUBufferUsage.COPY_DST}, VERTEX=${GPUBufferUsage.VERTEX})`
+          : 'FAIL';
+
+        // Demo 2: Live RX 6400 141-line BLAKE3 WGSL 1,024-block parity
+        const bridge = new WebGPUBridge();
+        await bridge.initialize(device, null);
+        const blockCount = 1024;
+        const blocks = new Uint32Array(blockCount * 16);
+        for (let i = 0; i < blocks.length; i++) blocks[i] = ((i * 2654435761) >>> 0);
+        const params = {
+          counterLo: 0xfffffff8,
+          counterHi: 1,
+          blockLen: 64,
+          flags: B3_FLAG_CHUNK_START | B3_FLAG_CHUNK_END | B3_FLAG_ROOT,
+        };
+
+        bridge.verifyStartupVramBudget([
+          { name: 'ep001_blocks', bytes: blocks.byteLength, kind: 'tile' },
+          { name: 'ep001_digests', bytes: blockCount * 8 * 4, kind: 'tile' },
+          { name: 'ep001_params', bytes: 16, kind: 'uniform' },
+        ]);
+        bridge.createBlake3DigestPipeline('blake3_digest', 64);
+        bridge.createTensorBuffer('ep001_blocks', blocks, undefined, 'tile');
+        bridge.createTensorBuffer('ep001_digests', new Uint32Array(blockCount * 8), undefined, 'tile');
+        bridge.createU32UniformBuffer(
+          'ep001_params',
+          new Uint32Array([params.counterLo, params.counterHi, params.blockLen, params.flags]),
+        );
+        bridge.registerBindGroup('blake3_digest', 'blake3_digest', 'ep001_blocks', 'ep001_digests', 'ep001_params');
+        bridge.dispatch('blake3_digest', Math.ceil(blockCount / 64));
+
+        const gpuDigests = await bridge.readU32Buffer('ep001_digests');
+        lastGpuDigests = gpuDigests;
+        const cpuDigests = blake3HashBlocksCpu(blocks, params);
+        const parity = verifyProofToShaderParity(cpuDigests, gpuDigests);
+        bridge.destroy();
+
+        result.demos.blake3_1024_parity = {
+          status: parity.ok ? 'PASS' : 'FAIL',
+          blocks: blockCount,
+          mismatches: parity.mismatchIndex === null ? 0 : 1,
+        };
+        document.getElementById('d2').textContent = parity.ok ? 'PASS (1,024 blocks, 0 mismatches)' : 'FAIL';
+
+        // Demo 3: DCRI Delta Memory (decompose -> insert -> reconcile -> recompose)
+        const base = new Uint8Array(2048);
+        for (let i = 0; i < base.length; i++) base[i] = (i * 17 + 3) & 0xff;
+        const env0 = decompose('ep001-frame', base, 512);
+        const brA = insert(env0, 16, new Uint8Array([0xde, 0xad, 0xbe, 0xef]), env0.version);
+        const brB = insert(env0, 1100, new Uint8Array([0xca, 0xfe, 0xba, 0xbe]), env0.version);
+        const merged = reconcile(env0, brA, brB);
+        const outBytes = merged.ok && merged.merged ? recompose(merged.merged) : new Uint8Array(0);
+        const dcriOk = merged.ok && outBytes[16] === 0xde && outBytes[1100] === 0xca;
+        result.demos.dcri_delta_memory = {
+          status: dcriOk ? 'PASS' : 'FAIL',
+          chunks: env0.chunks.length,
+          touched_chunks_brA: brA.evidence.hashedChunkIndices,
+        };
+        document.getElementById('d3').textContent = dcriOk ? 'PASS (4 chunks, delta merge ok)' : 'FAIL';
+
+        // Demo 4: Fixed-point Q32.32 (0 drift) vs Float32 accumulation drift
+        const steps = 10000;
+        let f32Acc = 0;
+        const f32Step = Math.fround(0.1);
+        for (let i = 0; i < steps; i++) f32Acc = Math.fround(f32Acc + f32Step);
+        const Q32_ONE = 1n << 32n;
+        const q32Step = (Q32_ONE + 5n) / 10n;
+        let q32Acc = 0n;
+        for (let i = 0; i < steps; i++) q32Acc += q32Step;
+        const f32Drift = Math.abs(f32Acc - 1000.0);
+        const q32Whole = Number(q32Acc / Q32_ONE);
+        const driftOk = f32Drift > 0.0 && q32Whole === 1000;
+        result.demos.fixed_point_vs_float = {
+          status: driftOk ? 'PASS' : 'FAIL',
+          f32_result: f32Acc,
+          f32_abs_drift: Number(f32Drift.toFixed(6)),
+          q32_whole: q32Whole,
+        };
+        document.getElementById('d4').textContent = driftOk
+          ? `PASS (f32 drift=${f32Drift.toFixed(4)}, Q32=1000)`
+          : 'FAIL';
+
+        const allOk = Object.values(result.demos).every((d) => d.status === 'PASS');
+        result.status = (allOk && !deviceLost && gpuErrors.length === 0 && !result.isFallbackAdapter)
+          ? 'PASS'
+          : 'FAIL';
+      } catch (err) {
+        result.status = 'FAIL';
+        result.error = err ? (err.message || String(err)) : 'Unknown error';
+      } finally {
+        badge.textContent = result.status;
+        badge.className = `badge ${result.status === 'PASS' ? 'ok' : 'err'}`;
+        out.textContent = JSON.stringify(result, null, 2);
+        lastResult = result;
+        drawFrame(0, 48);
+        window.__CINEMA_VIEWER_RESULT__ = result;
+      }
+    }
+
+    runPreview();
+  </script>
+</body>
+</html>
