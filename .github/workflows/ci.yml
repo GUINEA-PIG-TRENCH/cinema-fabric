@@ -17,7 +17,9 @@ jobs:
         with:
           node-version: "22"
       - name: Install Python test dependencies
-        run: pip install pillow pytest
+        # Pin Pillow: the WebP fixture bytes must match the encoder the
+        # clean-room Node verifier's golden paths were built against.
+        run: pip install "pillow==12.1.1" pytest
       - name: Run FLUXFLIP conformance pytest suite
         working-directory: gif-engine/fluxflip
         run: pytest -q
