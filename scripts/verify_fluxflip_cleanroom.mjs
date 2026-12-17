@@ -2,8 +2,9 @@
 /**
  * Clean-Room Independent Node.js Verifier for FLUXFLIP1.0 / DCRI_VRF1.0 Polyglot GIF89a.
  *
- * Zero external packages, zero imports from Python scripts or flux-chamber-core helpers.
- * Uses only Node.js built-ins: node:crypto, node:fs, node:path, node:url.
+ * Zero npm dependencies; GIF parsing is pure Node. WebP frame decoding shells out to the system
+  * `ffmpeg` binary (VP8L/VP8), so `ffmpeg` must be installed. No imports from Python scripts
+  * or flux-chamber-core helpers.
  *
  * Capabilities:
  *   1. Direct binary GIF89a parser + LZW pixel decoder (fs.readFileSync)

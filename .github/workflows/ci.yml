@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Install FFmpeg (WebP frame decoding for the clean-room verifier)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Install Python test dependencies
         # Pin Pillow: the WebP fixture bytes must match the encoder the
         # clean-room Node verifier's golden paths were built against.

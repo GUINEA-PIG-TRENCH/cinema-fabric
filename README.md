@@ -15,7 +15,7 @@ A deterministic episode pipeline and a finished 3:00 film about a real WebGPU bu
 ## Verified
 
 - `pytest -q` in `gif-engine/fluxflip`: **29/29 passing**.
-- `node scripts/verify_fluxflip_cleanroom.mjs --tamper-test`: **PASS** (Layer 1 execution, Layer 2 provenance, Layer 3 visual, loop closure) plus two 1-bit tamper negatives rejected.
+- `node scripts/verify_fluxflip_cleanroom.mjs --tamper-test`: **PASS** (Layer 1 execution, Layer 2 provenance, Layer 3 visual, loop closure) plus two 1-bit tamper negatives rejected. WebP frame decoding uses the system `ffmpeg` binary; GIF verification is pure Node.
 - CI: `.github/workflows/ci.yml` runs both on push and pull request.
 
 ## Quick start
